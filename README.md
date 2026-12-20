@@ -2,11 +2,11 @@
 
 FINN is a phone-first investment agent for an Indian equity portfolio. It shows what changed across your holdings, ranked by how much it matters to your portfolio, and it can build a research page on any NSE company using only that company's own filings and earnings calls.
 
-I built it for the ENAM AI Engineer challenge (IIT Delhi, 2027).
+A portfolio of 18 NSE holdings throws off a few hundred filings a month, and nearly all of them are board-meeting notices and compliance paperwork. FINN picks out the few that matter and ties them to the price moves they explain.
 
 - App (open it on a phone): https://finn-pi-six.vercel.app
 - API health check: https://finn-api-enea.onrender.com/health
-- Telegram bot: https://t.me/finn_enam_portfolio_bot
+- Telegram alerts: connect from the Alert rules sheet in the app
 
 ## What it does
 
