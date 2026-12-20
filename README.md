@@ -73,7 +73,7 @@ From the live system on 13 November 2026 (`python scripts/stats.py`):
 - **Segment guidance was being judged against company totals.** My first version marked Kaynes' smart-metering guidance as "met" against the whole company's revenue. Promises now have a scope, segment ones are never checked against company totals, and a test covers that case.
 - **The scheduled run wasn't running on schedule.** The ingest was scheduled with GitHub Actions, but its run log showed GitHub firing it at random times (17:13, 00:20, even 04:08 IST). GitHub drops scheduled runs for small repos when it's busy. The scheduled run and the keep-alive now come from Supabase's own scheduler, and GitHub is just a backup. The API skips a run if the previous one is still going, so the two never double up.
 - **"Stock up X% that day" was quoting the wrong day.** The line on a card used to take the stock's biggest move anywhere in the window, so a results card could quote a move from before the results came out. Now it only uses the move that the story explains.
-- **The free tier shaped a lot of this.** Gemini gives roughly 20 requests per model per day, and on the build days every full Flash model was used up or overloaded by the morning. So 18 of the 31 transcripts were read by Flash-Lite through the fallback chain.
+- **The free tier shaped a lot of this.** Gemini gives roughly 20 requests per model per day, and while I was building this, every full Flash model was usually used up or overloaded by the morning. So 18 of the 31 transcripts were read by Flash-Lite through the fallback chain.
 
 ## Decisions
 
@@ -83,14 +83,13 @@ From the live system on 13 November 2026 (`python scripts/stats.py`):
 - **Board meeting notices are routine.** "Meeting on 6 Nov to consider results" is a date, not results, so a results story starts when the numbers come out.
 - **The Brief counts back from the newest data** and shows a "data as of" time, so it stays honest when the ingest is paused or the market is shut.
 
-## What I left out
+## Limits
 
-- Logins and per-user portfolios. There's one demo portfolio with made-up weights.
-- Intraday data.
-- Native apps. It's an installable web app instead.
-- Insider and pledge data from the separate SAST and PIT feeds. Only what comes in as an announcement is covered.
-- Tone analysis of calls, and digging into related-party transactions and contingent liabilities.
-- Chat as the main screen.
+- There are no logins yet. It follows one portfolio of 18 NSE stocks with made-up weights, set in `pipeline/portfolio.py`.
+- Prices are end of day only, no intraday data.
+- It's an installable web app, not a native app.
+- Insider trades and pledges only show up if the company files them as an announcement. The separate SAST and PIT feeds aren't read yet.
+- Research doesn't look at the tone of calls, related-party transactions or contingent liabilities.
 
 ## Running it
 

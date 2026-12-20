@@ -1,4 +1,4 @@
-"""The demo portfolio. The weights are made up, but shaped like a real long-only fund."""
+"""The portfolio FINN follows: 18 NSE stocks with made-up weights."""
 
 INDEX = "^NSEI"
 

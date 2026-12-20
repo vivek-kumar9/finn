@@ -7,7 +7,7 @@ create table if not exists stocks (
     name         text not null,
     sector       text not null,
     size         text not null,          -- large / mid / small
-    weight       numeric(5, 2) not null, -- % of the demo portfolio, sums to 100
+    weight       numeric(5, 2) not null, -- % of the portfolio, sums to 100
     in_portfolio boolean not null default true
 );
 

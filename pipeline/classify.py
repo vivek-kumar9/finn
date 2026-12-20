@@ -1,4 +1,4 @@
-"""Put each NSE announcement into one of the 17 categories from the brief.
+"""Put each NSE announcement into one of the 17 categories in CATEGORIES.
 
 NSE subjects are pretty formulaic ("Outcome of Board Meeting", "Credit Rating"),
 so regex rules catch most of them. Whatever is left goes to a small model in

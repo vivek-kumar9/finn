@@ -52,8 +52,8 @@ def run_probe(x_token: str | None = Header(default=None)):
     return {"host": "render", "results": probe.run()}
 
 
-# A slow run (Gemini timing out, say) can outlast the hour. Two runs at once would
-# do the same work twice and race on the stories table, so the later one is skipped.
+# A slow run (Gemini timing out, say) can still be going when the backup trigger
+# fires. Two runs at once would do the same work twice and race on the stories table, so the later one is skipped.
 _ingest_running = threading.Lock()
 
 
