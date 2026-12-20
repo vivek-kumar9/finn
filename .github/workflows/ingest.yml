@@ -2,15 +2,15 @@ name: ingest
 
 on:
   schedule:
-    # Backup only. The hourly run comes from Supabase (db/schedule.sql), because
-    # GitHub fired this schedule about twice a day at random times. Same slots:
-    # 09:00-19:00 IST on weekdays (cron is in UTC).
-    - cron: "30 3-13 * * 1-5"
+    # Backup only. The weekly run comes from Supabase (db/schedule.sql), because
+    # GitHub fired this schedule at random times. An hour after the Supabase one:
+    # 10:00 IST on Sunday (cron is in UTC). The API skips a run if one is going.
+    - cron: "30 4 * * 0"
   workflow_dispatch:
     inputs:
       days:
         description: Days of filings to fetch
-        default: "3"
+        default: "8"
 
 jobs:
   trigger:
@@ -20,7 +20,7 @@ jobs:
         env:
           API: ${{ secrets.FINN_API_URL }}
           TOKEN: ${{ secrets.PROBE_TOKEN }}
-          DAYS: ${{ github.event.inputs.days || '3' }}
+          DAYS: ${{ github.event.inputs.days || '8' }}
         run: |
           # The free Render instance sleeps, so the first request can take about 50 s.
           curl -fsS --retry 3 --retry-delay 20 --max-time 90 "$API/health"

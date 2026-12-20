@@ -850,7 +850,7 @@ def _try_later(e: Exception) -> bool:
 
 def process_pending(limit: int = 15, budget_s: float | None = None) -> tuple[int, int, int]:
     """Build cards for pending stories, most important first. With budget_s, no new
-    card is started after that many seconds, so an hourly run can't drag into the next."""
+    card is started after that many seconds, so one run can't drag into the next."""
     t0 = time.monotonic()
     names = {s["symbol"]: s["name"] for s in db.select("stocks", "symbol,name")}
     pending = db.client().table("stories").select("*").eq("card_status", "pending") \

@@ -82,7 +82,7 @@ export function RulesSheet(props: {
           <div className="telegram">
             <h4>Get these alerts on your phone</h4>
             <p>
-              FINN checks filings and prices every hour on market days and messages you on Telegram when something
+              FINN checks filings and prices once a week and messages you on Telegram when something
               crosses these rules, plus new results, leadership changes, deals, fund raises and pledges.
             </p>
             <a className="button" href={`https://t.me/${BOT}?start=${startParam(r)}`} target="_blank" rel="noreferrer"

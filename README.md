@@ -19,7 +19,7 @@ The Brief works like an inbox. You go through what changed and clear it.
 - Each type of event gets its own card. Results show Revenue, EBITDA, PBT and PAT with QoQ, YoY and the margin change, read from the filing. Leadership changes show who joins, who leaves, and a short background of the new person (from the filing if it has a profile, otherwise from a web search). Deals, fund raises, pledges, credit ratings and dividends show the one or two numbers that matter. Routine filings (board meeting notices, compliance paperwork, investor meeting schedules) are folded into one line each.
 - Moves: end-of-day price and volume alerts. You pick how a price move counts: a fixed %, the move against Nifty, or the move compared with the stock's own usual daily move over 20 days (a 3% day is noise for some stocks and big news for others). Each alert names the filing that most likely explains it, which means a material filing made between the previous close and that day's close, or says there wasn't one.
 - Time windows: since your last visit, 24 hours, 3 days, 7 days, or any single day. They count back from the newest data, so the Brief isn't empty on a weekend or a market holiday.
-- Telegram: the same rules, sent as messages after every hourly run. The Alert rules sheet in the app links to the bot with your settings already filled in.
+- Telegram: the same rules, sent as messages after every weekly run. The Alert rules sheet in the app links to the bot with your settings already filled in.
 
 ### Pull: research on any NSE company
 
@@ -33,9 +33,9 @@ Research only uses primary sources: transcripts, annual reports and standard fin
 
 ## How it's put together
 
-- **Ingest** (Python, runs on Render). Every hour on market days, Supabase's built-in scheduler (pg_cron, set up by `db/schedule.sql`) calls the API, with a GitHub Actions workflow as a backup. The API pulls end-of-day prices from Yahoo and new filings from NSE, sorts the filings into categories and stories, builds the cards and sends the Telegram alerts. Everything goes into Supabase (Postgres).
+- **Ingest** (Python, runs on Render). Once a week on Sunday morning IST, Supabase's built-in scheduler (pg_cron, set up by `db/schedule.sql`) calls the API, with a GitHub Actions workflow as a backup. The API pulls end-of-day prices from Yahoo and new filings from NSE, sorts the filings into categories and stories, builds the cards and sends the Telegram alerts. Everything goes into Supabase (Postgres).
 - **App** (Next.js, installable as a PWA, on Vercel). The Brief reads Supabase straight from the browser with a read-only key (row-level security), so the first screen never waits for the free server to wake up.
-- **API** (FastAPI on Render). Only the slow work: research, streamed section by section, the Telegram webhook and the hourly ingest trigger. It starts up before importing the pipeline, so cold starts stay short, and it skips an ingest if the previous one is still running.
+- **API** (FastAPI on Render). Only the slow work: research, streamed section by section, the Telegram webhook and the ingest trigger. It starts up before importing the pipeline, so cold starts stay short, and it skips an ingest if the previous one is still running.
 
 All fetching happens on Render because the source probe (`pipeline/probe.py`) showed it can reach NSE and screener. BSE blocked both the cloud server and my laptop, so it isn't used.
 
@@ -53,7 +53,7 @@ The rule I followed: models read, code does the maths. Every number on screen is
 | Promise verdicts, QoQ/YoY, margins, ratios | Python | Maths doesn't belong in a prompt |
 | Bull and bear | Full Flash, Groq `gpt-oss-120b` if needed | The one judgment call, and it only gets checked facts |
 
-To keep the cost at ₹0, every model output is cached by document URL and prompt version, so opening the same thing again costs nothing. Free-tier quotas are per model per day, so calls move down a chain of models when one runs out. A card that can't be read yet waits for the next hourly run instead of showing half a table.
+To keep the cost at ₹0, every model output is cached by document URL and prompt version, so opening the same thing again costs nothing. Free-tier quotas are per model per day, so calls move down a chain of models when one runs out. A card that can't be read yet waits for the next run instead of showing half a table.
 
 ## Numbers
 
@@ -71,7 +71,7 @@ From the live system on 13 November 2026 (`python scripts/stats.py`):
 - **The screener check caught real mistakes.** A model read CDSL's total income (₹417 cr) as revenue (₹394 cr), another read Persistent's table in ₹ million as crore, and Titan's standalone table came back labelled as consolidated. Each of these is now fixed from the filing's own lines (other income taken out, the unit corrected, the label switched), and the fixed reading still has to match screener on both revenue and PAT. The card says what was fixed.
 - **Four results cards kept failing with every model, full Flash included.** A debug run showed the models weren't the problem: the story was handing them the press release or the investor deck instead of the results statement. Now the code scores every PDF the company filed around the results date on statement line items and reads the best one. That took results from 11 to 15 of 16 with no extra model calls.
 - **Segment guidance was being judged against company totals.** My first version marked Kaynes' smart-metering guidance as "met" against the whole company's revenue. Promises now have a scope, segment ones are never checked against company totals, and a test covers that case.
-- **The hourly run wasn't hourly.** The ingest was scheduled with GitHub Actions, but its run log showed GitHub firing it about twice a day, at random times (17:13, 00:20, even 04:08 IST). GitHub drops scheduled runs for small repos when it's busy. The hourly run and the keep-alive now come from Supabase's own scheduler, and GitHub is just a backup. The API skips a run if the previous one is still going, so the two never double up.
+- **The scheduled run wasn't running on schedule.** The ingest was scheduled with GitHub Actions, but its run log showed GitHub firing it at random times (17:13, 00:20, even 04:08 IST). GitHub drops scheduled runs for small repos when it's busy. The scheduled run and the keep-alive now come from Supabase's own scheduler, and GitHub is just a backup. The API skips a run if the previous one is still going, so the two never double up.
 - **"Stock up X% that day" was quoting the wrong day.** The line on a card used to take the stock's biggest move anywhere in the window, so a results card could quote a move from before the results came out. Now it only uses the move that the story explains.
 - **The free tier shaped a lot of this.** Gemini gives roughly 20 requests per model per day, and on the build days every full Flash model was used up or overloaded by the morning. So 18 of the 31 transcripts were read by Flash-Lite through the fallback chain.
 
@@ -98,11 +98,11 @@ From the live system on 13 November 2026 (`python scripts/stats.py`):
 python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
 cp .env.example .env                      # Supabase, Gemini, Groq, Telegram and Tavily keys
 # run db/schema.sql once in the Supabase SQL editor, then db/schedule.sql
-# (with your PROBE_TOKEN filled in) for the hourly run
+# (with your PROBE_TOKEN filled in) for the weekly run
 python -m pipeline.ingest --days 30       # backfill
 python -m pipeline.cards --limit 60       # build cards
 python -m pipeline.research KAYNES        # one research run, printed section by section
-python scripts/stats.py                   # counts, plus whether the hourly ingest is healthy
+python scripts/stats.py                   # counts, plus whether the scheduled ingest is healthy
 pip install -r requirements-dev.txt       # pytest, reportlab
 python -m pytest -q                       # tests, including two real screener pages
 cd web && npm install && npm run dev      # app on localhost:3000

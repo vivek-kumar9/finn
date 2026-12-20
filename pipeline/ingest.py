@@ -15,7 +15,7 @@ from pipeline.nse import NSE
 from pipeline.portfolio import HOLDINGS, INDEX, SYMBOLS, WEIGHTS
 
 STORY_LOOKBACK_DAYS = 60  # filings loaded to rebuild stories; longer than any story window
-CARD_BUDGET_S = 600       # an hourly run stops starting new cards after 10 minutes
+CARD_BUDGET_S = 600       # a scheduled run stops starting new cards after 10 minutes
 IST = timezone(timedelta(hours=5, minutes=30))
 
 

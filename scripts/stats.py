@@ -1,5 +1,5 @@
 """Numbers for the README, straight from the database, plus a quick check that
-the hourly ingest is still running.
+the scheduled ingest is still running.
 
     python scripts/stats.py
 """
